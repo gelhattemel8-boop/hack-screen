@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECURITY ALERT</title>
+
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden;font-family:monospace}
+
+/* MATRIX */
+canvas{position:fixed;inset:0;z-index:1}
+
+/* OVERLAY */
+#overlay{
+  position:fixed;inset:0;z-index:3;
+  background:rgba(160,0,0,.9);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  color:#fff;text-align:center;
+  animation:flicker .35s infinite;
+}
+#overlay.stable{animation:none}
+
+/* FLICKER */
+@keyframes flicker{
+  0%{opacity:1}20%{opacity:.25}40%{opacity:.9}
+  60%{opacity:.2}80%{opacity:1}100%{opacity:.35}
+}
+
+#count{font-size:64px;font-weight:700;margin:10px 0}
+#status{opacity:.9}
+
+/* TERMINAL */
+#terminal{
+  position:fixed;left:0;bottom:0;z-index:2;
+  width:100%;height:45%;
+  background:rgba(0,0,0,.65);
+  color:#ff6a6a;padding:12px;
+  box-sizing:border-box;white-space:pre-wrap;
+  line-height:1.4;font-size:15px;
+}
+
+/* DATA ERASED */
+#erased{
+  position:fixed;inset:0;z-index:4;
+  display:none;align-items:center;justify-content:center;
+  background:#000;color:#ff2b2b;
+  font-size:48px;font-weight:900;letter-spacing:2px;
+  animation:glitch .15s infinite;
+}
+@keyframes glitch{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(2px,-1px)}
+  50%{transform:translate(-2px,1px)}
+  75%{transform:translate(1px,2px)}
+  100%{transform:translate(0,0)}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="mx"></canvas>
+
+<div id="overlay">
+  <h1>⚠️ SECURITY BREACH</h1>
+  <div id="count">10</div>
+  <div id="status">Connection terminating…</div>
+</div>
+
+<div id="terminal"></div>
+<div id="erased">DATA ERASED</div>
+
+<!-- SESLER -->
+<audio id="alarm" preload="auto" loop
+ src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.wav"></audio>
+<audio id="keys" preload="auto"
+ src="https://assets.mixkit.co/sfx/preview/mixkit-keyboard-typing-1386.wav"></audio>
+
+<script>
+/* ===== MATRIX ===== */
+const c=document.getElementById('mx'),x=c.getContext('2d');
+function rs(){c.width=innerWidth;c.height=innerHeight} rs();
+addEventListener('resize',rs);
+const L="01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const S=16, C=Math.floor(c.width/S), D=Array(C).fill(1);
+setInterval(()=>{
+  x.fillStyle="rgba(0,0,0,.05)";
+  x.fillRect(0,0,c.width,c.height);
+  x.fillStyle="#00ff00"; x.font=S+"px monospace";
+  for(let i=0;i<D.length;i++){
+    const t=L[Math.floor(Math.random()*L.length)];
+    x.fillText(t,i*S,D[i]*S);
+    if(D[i]*S>c.height&&Math.random()>.97)D[i]=0;
+    D[i]++;
+  }
+},33);
+
+/* ===== TERMINAL YAZI ===== */
+const term=document.getElementById('terminal');
+const msgs=[
+ "SYSTEM BREACH DETECTED...\n",
+ "UNAUTHORIZED ACCESS LOGGED\n",
+ "DEVICE FINGERPRINT CAPTURED\n",
+ "IP TRACE: ACTIVE\n",
+ "LOCATION LOCKED\n",
+ "ENCRYPTION OVERRIDDEN\n",
+ "ERASE SEQUENCE ARMED\n"
+];
+let mi=0,ci=0;
+function type(){
+  if(mi>=msgs.length) return;
+  if(ci<msgs[mi].length){
+    term.textContent+=msgs[mi][ci++];
+    const k=document.getElementById('keys'); k.currentTime=0; k.play().catch(()=>{});
+    setTimeout(type,40);
+  }else{mi++;ci=0;setTimeout(type,250)}
+}
+type();
+
+/* ===== FLICKER 5 SN ===== */
+const overlay=document.getElementById('overlay');
+setTimeout(()=>overlay.classList.add('stable'),5000);
+
+/* ===== GERİ SAYIM (GARANTİ) ===== */
+const countEl=document.getElementById('count');
+let t=10; countEl.textContent=t;
+const alarm=document.getElementById('alarm');
+alarm.play().catch(()=>{});
+
+function startCountdown(){
+  const iv=setInterval(()=>{
+    t--; countEl.textContent=t;
+    if(t<=0){
+      clearInterval(iv);
+      alarm.pause(); alarm.currentTime=0;
+      document.getElementById('status').textContent="SYSTEM HALTED";
+      showErased();
+    }
+  },1000);
+}
+setTimeout(startCountdown,300);
+
+/* ===== DATA ERASED ===== */
+function showErased(){
+  const e=document.getElementById('erased');
+  e.style.display='flex';
+  overlay.style.display='none';
+  setTimeout(()=>e.style.opacity=.2,1200);
+}
+</script>
+
+</body>
+</html>
